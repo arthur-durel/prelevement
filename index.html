@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prélèvements d'engrais</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1424);--ink:light-dark(#14213a,#e8eef8);--mute:light-dark(#55627a,#9fb0c9);
+--navy:#1F3864;--card:light-dark(#eef3fa,#16223a);--line:light-dark(#cfd9e8,#2a3a58);
+--acc:light-dark(#c8402e,#ff7a63);--ok:light-dark(#1d7a46,#5fd394);--warn:light-dark(#a35d00,#ffb454);--field:light-dark(#ffffff,#0f1a2e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+header{background:var(--navy);color:#fff;padding-top:22px;padding-bottom:8px}
+header h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0 0 6px;font-weight:800}
+header p{margin:0 0 14px;color:#c9d6ee;max-width:70ch}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:#dfe7f5;text-decoration:none;padding:12px 14px;border-radius:10px 10px 0 0;font-weight:600;min-height:44px}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{padding-top:20px;padding-bottom:48px}
+section.tab{display:none}section.tab.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:24px;line-height:1.15;margin:0 0 4px}
+h3{font-size:18px;margin:22px 0 8px}
+.lead{color:var(--mute);margin:0 0 14px}
+form,.panel{background:var(--card);border-radius:14px;padding:16px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label{display:block;font-size:14px;font-weight:600;color:var(--mute)}
+input,select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+input[type=checkbox]{display:inline-block;width:22px;height:22px;min-height:0;margin:0 8px 0 0;vertical-align:middle}
+.chk{display:flex;align-items:center;color:var(--ink);font-weight:400;min-height:44px}
+details.id,div.id{margin-bottom:18px;background:var(--card);border-radius:14px}
+details.id summary{cursor:pointer;padding:14px 16px;font-weight:700;min-height:44px}
+details.id .f,div.id .f{padding:0 16px 16px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+.big div{border-top:3px solid var(--navy);padding-top:8px}
+:root[data-theme=dark] .big div{border-color:#6f8fc9}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .big div{border-color:#6f8fc9}}
+.big b{display:block;font-size:clamp(26px,4vw,36px);line-height:1.05;font-weight:800}
+.big span{font-size:14px;color:var(--mute)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:6px 0 4px}
+.st{flex:1 1 120px;background:var(--card);border-radius:12px;padding:10px;text-align:center}
+.st svg{width:54px;height:44px;display:block;margin:0 auto 4px}
+.st b{display:block;font-size:18px}
+.st small{color:var(--mute);font-size:13px;display:block;line-height:1.3}
+.bars{margin:8px 0}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.bar i{display:block;height:16px;border-radius:4px;background:var(--navy)}
+:root[data-theme=dark] .bar i{background:#6f8fc9}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bar i{background:#6f8fc9}}
+.bar i.last{background:var(--acc)}
+.bags{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.bag{border:2px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.bag b{display:block;font-size:18px}
+.bag small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+.msg{border-radius:10px;padding:10px 12px;margin:10px 0;font-size:15px;border:1px solid var(--line)}
+.msg.w{border-color:var(--warn);color:var(--warn)}
+.msg.k{border-color:var(--ok);color:var(--ok)}
+.msg.a{border-color:var(--acc);color:var(--acc)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+button,.btn{font:inherit;font-weight:700;font-size:15px;border:0;border-radius:10px;padding:11px 16px;min-height:44px;cursor:pointer;background:var(--navy);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn.wa{background:#1f8f4e}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n{font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:20px;background:var(--navy);color:#fff}
+.tag.c{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.pick span{background:var(--field);border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-variant-numeric:tabular-nums;font-weight:600}
+ul.tips{margin:6px 0;padding-left:20px}ul.tips li{margin:3px 0}
+.note{font-size:14px;color:var(--mute)}
+.days{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 6.5em;gap:8px;align-items:end}
+.days b{font-size:14px;padding-bottom:12px}
+.hist{border-bottom:1px solid var(--line);padding:12px 0}
+.hist pre{white-space:pre-wrap;font:14px/1.45 Figtree,system-ui,sans-serif;background:var(--card);padding:10px;border-radius:10px;max-height:240px;overflow:auto}
+.lbls{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:8px 0}.lbl{border:2px dashed var(--ink);border-radius:8px;padding:10px;background:var(--field);line-height:1.35}.lbl b{display:block;font-size:17px}.lbl span{font-size:15px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}form,.panel{padding:12px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+footer{padding-block:20px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+ <div class="in">
+  <h1>Prélèvements d'engrais</h1>
+  <p>Plan et quantités de prélèvement en production : 6 échantillons individuels et 1 composite par production, tous les échantillons envoyés au laboratoire en fin de production.</p>
+ </div>
+</header>
+
+<main class="band"><div class="in">
+
+<div class="id" id="idbox">
+ <h3 style="margin:0;padding:14px 16px 10px">Identification du prélèvement</h3>
+ <div class="f">
+  <label>Fournisseur<input id="iSup" placeholder="Ex. SOLEVO Cameroun"></label>
+  <label>Engrais (formule)<input id="iFert" placeholder="Ex. NPK 13-11-21"></label>
+  <label>Date<input id="iDate" type="date"></label>
+  <label>Inspecteur(s)<input id="iInsp" placeholder="Nom(s)"></label>
+  <label>Agents du fournisseur<input id="iAg" placeholder="Nom(s)"></label>
+
+ </div>
+</div>
+
+<!-- PLAN -->
+<section class="tab on" id="t-plan">
+ <div class="grid">
+  <div>
+   <h2>Plan de prélèvement</h2>
+   <p class="lead">Entrez le tonnage prévu et la capacité de la toupie : l'application indique après combien de batchs faire chaque prélèvement.</p>
+   <form id="fPlan">
+    <div class="f">
+     <label>Tonnage total prévu (t)<input id="pT" type="number" min="0.1" step="any" value="600" inputmode="decimal"></label>
+     <label>Capacité de la toupie, 1 batch (t)<input id="pCap" type="number" min="0.01" step="any" value="3" inputmode="decimal"></label>
+    </div>
+   </form>
+  </div>
+  <div id="rPlan"></div>
+ </div>
+  <details class="id" style="margin-top:20px"><summary>Comment c'est calculé</summary><div style="padding:0 16px 12px">
+   <ul class="tips">
+    <li>Nombre de batchs = tonnage prévu ÷ capacité de la toupie, arrondi au batch supérieur.</li>
+    <li>6 échantillons individuels par production : 1 batch prélevé à intervalle régulier, centré pour couvrir le début, le milieu et la fin de la production.</li>
+    <li>Chaque batch prélevé : à l'ensacheuse, prélever 1,75 à 2 kg, mélanger, puis diviser en 3 échantillons identiques de 500 g (A, B, C). Le fond restant (250 à 500 g) va dans le seau du composite.</li>
+    <li>1 échantillon composite par production : mélange de 6 × 250 g, une part égale de chaque échantillon individuel, soit leur moyenne. Il donne 3 × 500 g.</li>
+   </ul>
+  </div></details>
+
+</section>
+
+</div></main>
+
+<footer class="band"><div class="in">
+ Règles appliquées :
+ <ul class="tips">
+  <li>Nombre de batchs = tonnage total prévu ÷ capacité de la toupie (1 batch), arrondi au batch supérieur.</li>
+  <li>Par production : 6 échantillons individuels, 1 batch prélevé à intervalle régulier pour couvrir le début, le milieu et la fin, et 1 échantillon composite.</li>
+  <li>Échantillon individuel : à l'ensacheuse, prélever 1,75 à 2 kg, mélanger, diviser en 3 échantillons identiques de 500 g. Le fond restant (250 à 500 g) va dans le seau du composite.</li>
+  <li>Composite : moyenne des individuels, obtenue en mélangeant les 6 fonds, puis divisée en 3 échantillons identiques de 500 g.</li>
+  <li>Étiquetage obligatoire de chaque sachet sur 3 lignes : « Ech X », la date de production (jj/mm/aaaa), puis « Quart 1 » ou « Quart 2 » (Ech 1 à 6 pour les individuels, Ech 7 pour le composite).</li>
+  <li>Tous les échantillons, individuels et composite, doivent être envoyés au laboratoire en fin de production, où les 3 échantillons de chaque prélèvement sont conservés.</li>
+ </ul>
+</div></footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=(i,d)=>{const v=parseFloat(String($(i).value).replace(',','.'));return isFinite(v)?v:d};
+const nf=(v,d=0)=>v.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const mass=g=>g>=1000?nf(g/1000,g%1000===0?0:2).replace(/,?0+$/,'').replace(/,$/,'')+' kg':nf(Math.round(g))+' g';
+const NEED=1500,FINAL=500;
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const frd=s=>{if(!s)return '';const d=pd(s);return d.toLocaleDateString('fr-FR',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})};
+const tmin=s=>{const [h,m]=(s||'00:00').split(':').map(Number);return h*60+(m||0)};
+const thm=m=>{m=Math.round(m);m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)};
+
+/* Codes échantillons */
+const code=k=>{const s='ECH-1';const m=s.match(/^(.*?)(\d+)$/);if(!m)return s+'-'+(k+1);const n=String(+m[2]+k).padStart(m[2].length,'0');return m[1]+n};
+
+/* Réduction par quartage */
+function reduce(M,need=NEED){const steps=[M];let m=M;while(m/2>=need){m/=2;steps.push(m)}return{k:steps.length-1,m,ok:M>=need,steps}}
+
+const ico={
+cup:'<svg viewBox="0 0 54 44"><path d="M14 8h26l-4 30H18z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M16.5 20h21l-2.4 17H19z" fill="currentColor" opacity=".35"/></svg>',
+bucket:'<svg viewBox="0 0 54 44"><path d="M9 12h36l-4 28H13z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M11 20h32l-3 19H14z" fill="currentColor" opacity=".35"/><path d="M9 12C12 2 42 2 45 12" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+cone:'<svg viewBox="0 0 54 44"><ellipse cx="27" cy="34" rx="23" ry="7" fill="currentColor" opacity=".2"/><path d="M4 34 27 8l23 26" fill="currentColor" opacity=".35"/><path d="M27 8v33M5 34h44" stroke="currentColor" stroke-width="2.5"/></svg>',
+bags:'<svg viewBox="0 0 54 44"><g fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 14h13v26H4zM20.5 14h13v26h-13zM37 14h13v26H37z"/></g><path d="M4 10h13M20.5 10h13M37 10h13" stroke="currentColor" stroke-width="3"/></svg>',
+probe:'<svg viewBox="0 0 54 44"><rect x="10" y="12" width="34" height="28" rx="4" fill="currentColor" opacity=".3"/><path d="M27 2v32" stroke="currentColor" stroke-width="3"/><circle cx="27" cy="34" r="3" fill="currentColor"/></svg>'};
+
+function finals(first){return `<div class="bags">${['A','B','C'].map(l=>`<div class="bag"><b>${l} · 500 g</b><small>${esc(first)}-${l}</small><small>À envoyer au laboratoire</small></div>`).join('')}</div>`}
+
+function reductionHTML(M,comp=0){
+ const need=NEED+comp,r=reduce(M,need);
+ if(!r.ok)return {r,html:`<div class="msg a">Masse brute de ${mass(M)} : insuffisante pour faire 3 × 500 g${comp?' + '+mass(comp)+' pour le composite':''}. Il faut au moins ${mass(need)}.</div>`};
+ const bars=r.steps.map((m,i)=>`<div class="bar"><span>${i===0?'Masse brute':i+(i===1?'er':'e')+' quartage'}</span><i class="${i===r.k?'last':''}" style="width:${Math.max(4,m/M*100)}%"></i><span>${mass(m)}</span></div>`).join('');
+ const rest=r.m-3*FINAL-comp;
+ return {r,html:`<h3>Réduction par quartage</h3><div class="bars">${bars}</div><p class="note">${r.k===0?'Aucun quartage : la masse brute est déjà proche de '+mass(need)+'.':`${r.k} quartage${r.k>1?'s':''} : à chaque fois, écarter 2 quarts opposés et mélanger les 2 restants.`} Échantillon réduit ${mass(r.m)}, à diviser en 3 × 500 g${comp?' + '+mass(comp)+' pour le composite':''}${rest>=1?` (reste ${mass(rest)} à écarter)`:''}.</p>`};
+}
+
+function ident(){return{sup:$('iSup').value.trim(),fert:$('iFert').value.trim(),date:$('iDate').value,insp:$('iInsp').value.trim(),ag:$('iAg').value.trim()}}
+function head(title){const i=ident();return [`*${title}*`,`Fournisseur : ${i.sup||'…'}`,`Engrais : ${i.fert||'…'}`,`Date : ${i.date?frd(i.date):'…'}`,`Inspecteur(s) : ${i.insp||'…'}`,`Agents fournisseur : ${i.ag||'…'}`]}
+function abc(first){return [`3 échantillons identiques de 500 g (${first}-A, ${first}-B, ${first}-C), scellés, à envoyer au laboratoire en fin de production`]}
+
+const fiches={};
+function actions(key){return `<div class="acts">${key==='plan'?'<button type="button" class="wa" id="shareImg" style="background:#1f8f4e">Partager la fiche (image)</button>':''}<button type="button" data-copy="${key}">Copier la fiche</button><a class="btn wa" id="wa-${key}" href="#" target="_blank" rel="noopener">Envoyer en texte sur WhatsApp</a></div>`}
+function setFiche(key,title,lines){fiches[key]={title,text:lines.join('\n')};const a=$('wa-'+key);if(a)a.href='https://wa.me/?text='+encodeURIComponent(fiches[key].text)}
+
+/* ---- Échantillon individuel ---- */
+function rBatch(){
+ const no=Math.max(1,Math.round(num('bNo',1))),kg=num('bKg',1.9),M=kg*1000,fond=M-3*FINAL,id=$('bId').value.trim(),dt=$('bDate').value,q=$('bQ').value,first='Échantillon '+no;
+ const warn=M<1750?`<div class="msg ${fond<0?'a':'w'}">${fond<0?'Masse insuffisante pour 3 × 500 g.':'Sous 1,75 kg, le fond laissé au composite est trop faible.'} Prélevez entre 1,75 et 2 kg.</div>`:M>2000?`<div class="msg w">Au-dessus de 2 kg : ramenez le prélèvement entre 1,75 et 2 kg.</div>`:'';
+ $('rBatch').innerHTML=`<div class="panel">
+  <div class="big"><div><b>${mass(M)}</b><span>prélevés à l'ensacheuse</span></div><div><b>3 × 500 g</b><span>échantillons identiques</span></div><div><b>${fond>0?mass(fond):'–'}</b><span>fond versé au composite</span></div></div>
+  <div class="flow"><div class="st">${ico.cup}<b>${mass(M)}</b><small>à l'ensacheuse${id?', batch n° '+esc(id):''}</small></div><div class="st">${ico.bucket}<b>Mélange</b><small>homogénéiser</small></div><div class="st">${ico.bags}<b>3 × 500 g</b><small>A, B, C à envoyer au laboratoire</small></div><div class="st">${ico.bucket}<b>${fond>0?mass(fond):'–'}</b><small>fond au seau du composite</small></div></div>
+  ${warn}
+  <h3>Étiquette des 3 sachets</h3><div class="lbls">${lblHTML(no,dt,q,false)}</div><h3>${esc(first)}${id?' · batch n° '+esc(id):''}</h3>${finals(first)}
+  ${actions('batch')}</div>`;
+ setFiche('batch',first+(id?' batch '+id:''),[...head('FICHE DE PRÉLÈVEMENT · ÉCHANTILLON INDIVIDUEL'),`${first} · batch n° ${id||'…'}`,`Date de production : ${dt?frd(dt):'…'} · ${q&&q!=='—'?q:'quart …'}`,'',`Prélevé à l'ensacheuse : ${mass(M)}, mélangé`,...abc(first),`Fond versé au seau du composite : ${fond>0?mass(fond):'…'}`,'',`Étiquette : ${lblTxt(no,dt,q,false).join(' / ')}`,'','Remarques : ']);
+}
+
+/* ---- Composite ---- */
+function rComp(){
+ const N=Math.max(1,Math.round(num('cN',6))),g=num('cMass',400),M=N*g,first='Échantillon '+(N+1),rest=M-3*FINAL;
+ $('rComp').innerHTML=`<div class="panel">
+  <div class="big"><div><b>${N} fonds</b><span>un par échantillon individuel</span></div><div><b>${mass(M)}</b><span>dans le seau du composite</span></div><div><b>3 × 500 g</b><span>échantillons identiques</span></div></div>
+  <div class="flow"><div class="st">${ico.bucket}<b>${N} × ${mass(g)}</b><small>fonds des individuels</small></div><div class="st">${ico.bucket}<b>Mélange</b><small>tout le seau</small></div><div class="st">${ico.bags}<b>3 × 500 g</b><small>étiquette COMPOSITE, à envoyer au laboratoire</small></div></div>
+  ${rest<0?`<div class="msg a">${mass(M)} : insuffisant pour 3 × 500 g. Laissez des fonds plus importants (prélèvements plus proches de 2 kg).</div>`:rest>=1?`<p class="note">Reste ${mass(rest)} après les 3 × 500 g, à écarter.</p>`:''}
+  <h3>Étiquette des 3 sachets</h3><div class="lbls">${lblHTML(N+1,'','',true)}</div><p class="note">Indiquez la date de production et le quart du dernier prélèvement.</p><h3>${esc(first)} · composite</h3>${finals(first)}
+  ${actions('comp')}</div>`;
+ setFiche('comp','Composite '+first,[...head('FICHE DE PRÉLÈVEMENT · COMPOSITE DE PRODUCTION'),'',`${first} = composite, moyenne des ${N} échantillons individuels`,`Seau : ${N} fonds, environ ${mass(M)}, mélangé`,...abc(first),`Étiquette : Ech ${N+1} / jj/mm/aaaa / Quart x`,'','Remarques : ']);
+}
+
+/* ---- Engrais simples ---- */
+function rng(seed){let a=0;for(const c of String(seed))a=(a*31+c.charCodeAt(0))>>>0;a=a||1;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function alloc(sizes,k){const T=sizes.reduce((a,b)=>a+b,0);const raw=sizes.map(s=>s/T*k);const out=raw.map(Math.floor);let left=k-out.reduce((a,b)=>a+b,0);raw.map((r,i)=>[r-Math.floor(r),i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(left>0&&out[i]<sizes[i]){out[i]++;left--}});if(k>=sizes.length)out.forEach((o,i)=>{if(o===0){const j=out.indexOf(Math.max(...out));out[j]--;out[i]=1}});return out}
+function strat(N,k,r){const s=N/k;const set=[];for(let j=0;j<k;j++){let v=Math.floor(j*s+r()*s)+1;v=Math.min(N,Math.max(1,v));while(set.includes(v))v=v%N+1;set.push(v)}return set.sort((a,b)=>a-b)}
+function rSimple(){
+ const B=Math.max(1,Math.round(num('sBags',2000))),kg=num('sKg',50),pts=Math.max(1,Math.round(num('sPts',3))),g=num('sG',75),seed=$('sSeed').value.trim()||'1';
+ let del=$('sDel').value.split(/[;,\s]+/).map(Number).filter(v=>v>0).map(Math.round);
+ const sum=del.reduce((a,b)=>a+b,0);let warnDel='';
+ if(!del.length)del=[B];else if(sum!==B)warnDel=`<div class="msg w">Les arrivages totalisent ${nf(sum)} sacs au lieu de ${nf(B)}. Le tirage suit les arrivages saisis.</div>`;
+ const tot=del.reduce((a,b)=>a+b,0),k=Math.min(20,tot),al=alloc(del,k),r=rng(seed);
+ const picks=del.map((n,i)=>strat(n,al[i],r));
+ const perBag=pts*g,M=k*perBag,first=code(0),red=reductionHTML(M);
+ const range=M<3000?`<div class="msg w">Masse totale de ${mass(M)}, sous la fourchette de 3 à 6 kg de la procédure : augmentez la masse par point.</div>`:M>6000?`<div class="msg w">Masse totale de ${mass(M)}, au-dessus de la fourchette de 3 à 6 kg : réduisez la masse par point.</div>`:'';
+ $('rSimple').innerHTML=`<div class="panel">
+  <div class="big"><div><b>${k} sacs</b><span>sur ${nf(tot)} (${nf(tot*kg/1000,1)} t)</span></div><div><b>${mass(perBag)}</b><span>par sac (${pts} × ${mass(g)})</span></div><div><b>${mass(M)}</b><span>composite brut</span></div></div>
+  <div class="flow"><div class="st">${ico.probe}<b>${pts} × ${mass(g)}</b><small>sonde : haut, milieu, bas</small></div><div class="st">${ico.bucket}<b>${mass(M)}</b><small>${k} sacs mélangés</small></div><div class="st">${ico.cone}<b>${red.r.ok?mass(red.r.m):'–'}</b><small>après quartage</small></div><div class="st">${ico.bags}<b>3 × 500 g</b><small>A, B, C</small></div></div>
+  ${warnDel}${range}${tot<20?`<div class="msg w">Commande de moins de 20 sacs : tous les sacs sont prélevés.</div>`:''}
+  <h3>Sacs à prélever (tirage n° ${esc(seed)})</h3>
+  ${picks.map((p,i)=>`${del.length>1?`<p class="note" style="margin:8px 0 0">Arrivage ${i+1} (${nf(del[i])} sacs) : ${p.length} sac${p.length>1?'s':''}</p>`:''}<div class="pick">${p.map(v=>`<span>${v}</span>`).join('')}</div>`).join('')}
+  <p class="note">Numéros comptés dans l'ordre de chargement ou d'empilement de chaque arrivage. Un sac est tiré au hasard dans chaque tranche égale, pour couvrir toute la commande.</p>
+  ${red.html}
+  <h3>Échantillons finaux</h3>${finals(first)}
+  ${actions('simple')}</div>`;
+ setFiche('simple','Engrais simple '+first,[...head('FICHE DE PRÉLÈVEMENT · ENGRAIS SIMPLE'),'',`Commande : ${nf(tot)} sacs de ${kg} kg (${nf(tot*kg/1000,1)} t)`,`Sacs prélevés : ${k} (tirage n° ${seed})`,...picks.map((p,i)=>`• ${del.length>1?'Arrivage '+(i+1)+' : ':''}${p.join(', ')}`),`Par sac : ${pts} points de sonde × ${mass(g)} = ${mass(perBag)}`,`Composite brut : ${mass(M)}`,red.r.ok?`Réduction : ${red.r.k} quartage(s) → ${mass(red.r.m)}`:'⚠ Masse insuffisante (< 1,5 kg)','',...abc(first),'Étiquette : « COMPOSITE »','','Remarques : ']);
+}
+
+/* ---- Plan de prélèvement (tonnage + capacité toupie) ---- */
+const IND=6,COMP=250;
+function plan(){
+ const T=num('pT',0),cap=num('pCap',0);
+ if(!(T>0&&cap>0))return{err:true,rows:[]};
+ const N=Math.ceil(T/cap-1e-9),S=Math.min(IND,N),k=Math.max(1,Math.floor(N/IND)),st=N>=IND?Math.max(1,Math.round((N-(IND-1)*k+1)/2)):1;
+ const rows=Array.from({length:S},(_,i)=>{const b=st+i*k;return{type:'Individuel',b,cum:Math.min(b*cap,T),gap:i===0?b:k,code:String(i+1)}});
+ rows.push({type:'Composite',b:null,code:String(S+1)});
+ return{N,S,k,st,cap,T,rows};
+}
+const tn=v=>nf(v,v%1?1:0)+' t';
+const QK='prelev-engrais-quarts',QU=['—','Quart 1','Quart 2'];
+let RV=(()=>{try{return JSON.parse(localStorage.getItem(QK)||'{}')||{}}catch(e){return{}}})();
+const dnum=d=>d?pd(d).toLocaleDateString('fr-FR'):'jj/mm/aaaa',qn=q=>q&&q!=='—'?q:'Quart x';
+const lblTxt=(no,d,q,comp)=>[`Ech ${no}`,dnum(d),qn(q)];
+const lblHTML=(no,d,q,comp)=>{const [a,b,c]=lblTxt(no,d,q,comp);return `<div><div class="lbl"><b>${esc(a)}</b><span>${esc(b)}</span><br><span>${esc(c)}</span></div>${comp?'<small class="note">composite</small>':''}</div>`};
+function updFonds(P){let tot=0,n=0;P.rows.filter(r=>r.b).forEach(r=>{const e=$('fm'+r.code);if(!e)return;const v=parseFloat(String(RV['sm'+r.code]||'').replace(',','.'));if(!(v>0)){e.textContent='';return}const f=v*1000-3*FINAL;if(f>0){tot+=f;n++}e.style.color=(v<1.75||v>2)?'var(--acc)':'';e.textContent=(v<1.75||v>2)?(f>0?`hors 1,75–2 kg · fond ${mass(f)}`:'insuffisant pour 3 × 500 g'):`fond au composite ${mass(f)}`});const t=$('fmT');if(t){t.style.color=n&&tot<3*FINAL?'var(--acc)':'';t.textContent=n?`seau : ${mass(tot)} (${n} fond${n>1?'s':''})${tot<3*FINAL&&n===P.S?' · insuffisant pour 3 × 500 g':''}`:''}}
+function drawLabels(P){const e=$('lblBox');if(e)e.innerHTML=P.rows.map(r=>lblHTML(r.code,RV['sd'+r.code],RV['sq'+r.code],!r.b)).join('')}
+const dq=c=>{const d=RV['sd'+c],q=RV['sq'+c],m=RV['sm'+c];return (m?`${String(m).replace('.',',')} kg prélevés · `:'')+`production du ${d?frd(d):'…'} · shift ${q&&q!=='—'?q:'…'}`};
+function sheetLines(P){const i=ident(),c=v=>String(v).replace(/;/g,',').replace('.',','),D=d=>d?pd(d).toLocaleDateString('fr-FR'):'';let tot=0;
+ const L=P.rows.map(r=>{const m=parseFloat(String(RV['sm'+r.code]||'').replace(',','.'));let f='';if(r.b&&m>0){const x=Math.round(m*1000-3*FINAL);if(x>0){f=x;tot+=x}}
+  return [i.date?D(i.date):'',i.fert,c(P.T),c(P.cap),r.code,r.b?'Individuel':'Composite',r.b||'',r.b?c(Math.round(r.cum*10)/10):'',D(RV['sd'+r.code]),RV['sq'+r.code]&&RV['sq'+r.code]!=='—'?RV['sq'+r.code]:'',r.b&&m>0?c(m):'',r.b?f:(tot||'')].join(';')});
+ return ['*DONNÉES POUR GOOGLE SHEETS* (copier les lignes ci-dessous, coller en colonne A, puis Données > Scinder le texte en colonnes, séparateur point-virgule)','Date fiche;Engrais;Tonnage prévu (t);Capacité toupie (t);N° échantillon;Type;Batch n°;Tonnage cumulé (t);Date de production;Quart;Masse prélevée (kg);Fond composite (g)',...L]}
+function planFiche(P){const i=ident();{const b=$('shBox'),t=sheetLines(P).slice(1).join('\n');if(b)b.textContent=t;const w=$('wa-sheet');if(w)w.href='https://wa.me/?text='+encodeURIComponent('Données Google Sheets · '+(i.fert||'engrais')+'\n'+t)}const D=d=>d?pd(d).toLocaleDateString('fr-FR'):'…',Q=q=>q&&q!=='—'?q:'Quart …';
+ const blk=P.rows.flatMap(r=>{const m=parseFloat(String(RV['sm'+r.code]||'').replace(',','.')),f=m>0?Math.round(m*1000-3*FINAL):0;return r.b?[`*Échantillon ${r.code}* : batch n° ${r.b} (${tn(r.cum)} produites)`,`Production du ${D(RV['sd'+r.code])} · ${Q(RV['sq'+r.code])}`,`Masse prélevée : ${m>0?String(m).replace('.',',')+' kg'+(f>0?' (fond au composite '+mass(f)+')':''):'…'}`,'']:[`*Échantillon ${r.code} (composite)* : fonds des ${P.S} individuels mélangés`,`Production du ${D(RV['sd'+r.code])} · ${Q(RV['sq'+r.code])}`,'']});
+ setFiche('plan','Plan de prélèvement '+(i.fert||''),[`*FICHE DE PRÉLÈVEMENT · ${i.fert||'ENGRAIS'}*`,`Date : ${i.date?frd(i.date):'…'}`,`Fournisseur : ${i.sup||'…'}`,`Inspecteur(s) : ${i.insp||'…'}`,`Agents fournisseur : ${i.ag||'…'}`,'',`Tonnage prévu : ${tn(P.T)} · toupie : ${tn(P.cap)} par batch`,`Nombre de batchs : ${P.N}`,P.N>=IND?`1 prélèvement tous les ${P.k} batchs (${tn(P.k*P.cap)}), à partir du batch n° ${P.st}`:`Moins de ${IND} batchs : chaque batch est prélevé`,'',...blk,'Tous les échantillons (3 × 500 g par prélèvement, étiquetés Ech X / date / quart) sont envoyés au laboratoire en fin de production.'])}
+
+function rPlan(){
+ const P=plan(),i=ident();
+ if(P.err){$('rPlan').innerHTML='<div class="panel"><div class="msg w">Entrez un tonnage et une capacité de toupie supérieurs à zéro.</div></div>';setFiche('plan','Plan',['Plan incomplet']);return}
+ const last=P.N*P.cap-P.T,nb=P.rows.length,ind=P.rows.filter(r=>r.b);
+ const pos=b=>(b-.5)/P.N*100,track=`<div style="position:relative;height:94px;margin:6px 14px 0">${'<div style="position:absolute;left:0;right:0;top:52px;border-top:3px solid var(--line)"></div>'}${ind.map(r=>`<span style="position:absolute;left:${pos(r.b)}%;top:0;transform:translateX(-50%);font-size:13px;font-weight:700;white-space:nowrap;text-align:center;line-height:1.2"><span style="font-weight:400;color:var(--mute)">batch</span><br>n° ${r.b}</span><span title="Batch ${r.b}" style="position:absolute;left:${pos(r.b)}%;top:45px;transform:translateX(-50%);width:16px;height:16px;border-radius:50%;background:var(--acc)"></span><span style="position:absolute;left:${pos(r.b)}%;top:68px;transform:translateX(-50%);font-size:13px;font-weight:700;color:var(--acc);white-space:nowrap">${nf(Math.round(r.cum))} t</span>`).join('')}</div><div style="display:flex;justify-content:space-between;font-size:13px;color:var(--mute);gap:8px"><span>début : batch n° 1 · 0 t</span><span>fin : batch n° ${P.N} · ${tn(P.T)}</span></div>`;
+ $('rPlan').innerHTML=`<div class="panel">
+  <div class="big"><div><b>${nf(P.N)}</b><span>batchs de ${tn(P.cap)}</span></div><div><b>${P.N>=IND&&P.k>1?'Tous les '+P.k:'Chaque'}</b><span>${P.N>=IND&&P.k>1?'batchs, soit '+tn(P.k*P.cap)+' entre deux prélèvements':'batch'+(P.N>=IND?' à partir du n° '+P.st:' est prélevé')}</span></div><div><b>${P.S} + 1</b><span>échantillons individuels + composite</span></div></div>
+  ${P.N>=IND?`<div class="msg k">Premier prélèvement au batch n° ${P.st}, puis ${P.k>1?'tous les '+P.k+' batchs':'à chaque batch'} : ${ind.map(r=>r.b).join(', ')}.</div>`:`<div class="msg w">Moins de ${IND} batchs : chaque batch est prélevé (${P.S} échantillons individuels).</div>`}
+  ${last>1e-9?`<p class="note">Le dernier batch est partiel : ${tn(P.cap-last)} au lieu de ${tn(P.cap)}.</p>`:''}
+  <h3>Position des prélèvements dans la production</h3><p class="note" style="margin:0">En haut le n° de batch, en rouge le tonnage cumulé produit (en tonnes).</p>${track}
+  <h3>Liste des prélèvements</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>N° échantillon</th><th>Date de production</th><th>Quart / shift</th><th>Batch n°</th><th>Intervalle</th><th>Tonnage produit</th><th>Masse prélevée (kg)</th></tr></thead><tbody>${P.rows.map(r=>`<tr><td><b>${esc(r.code)}</b>${r.b?'':' <span class="tag c">Composite</span>'}</td><td><input type="date" id="sd${r.code}" value="${esc(RV['sd'+r.code]||'')}" aria-label="Date échantillon ${r.code}" style="margin:0;min-width:9.5em"></td><td><select id="sq${r.code}" aria-label="Quart échantillon ${r.code}" style="margin:0;min-width:7.5em">${QU.map(q=>`<option${(RV['sq'+r.code]||'')===q?' selected':''}>${q}</option>`).join('')}</select></td>${r.b?`<td class="n">${r.b}</td><td class="n">${r.code===P.rows[0].code?'1er':'+'+r.gap+' batch'+(r.gap>1?'s':'')}</td><td class="n">${tn(r.cum)}</td><td><input type="number" id="sm${r.code}" min="0.5" max="5" step="0.05" inputmode="decimal" placeholder="1,75 à 2" value="${esc(RV['sm'+r.code]||'')}" aria-label="Masse prélevée échantillon ${r.code}" style="margin:0;min-width:6.5em"><small id="fm${r.code}" class="note"></small></td>`:`<td colspan="3">Moyenne des ${P.S} individuels : leurs ${P.S} fonds mélangés</td><td><small id="fmT" class="note"></small></td>`}</tr>`).join('')}</tbody></table></div>
+  <p class="note">Renseignez la date de production et le quart (shift) au moment de chaque prélèvement ; ils sont gardés sur ce téléphone et repris dans la fiche.</p>
+  <h3>Quantités</h3>
+  <div class="flow"><div class="st">${ico.cup}<b>1,75 à 2 kg</b><small>par batch prélevé, à l'ensacheuse, puis mélange</small></div><div class="st">${ico.bags}<b>3 × 500 g</b><small>échantillons identiques, à envoyer au laboratoire</small></div><div class="st">${ico.bucket}<b>Fond de 250 à 500 g</b><small>versé dans le seau du composite</small></div><div class="st">${ico.bags}<b>3 × 500 g</b><small>composite : ${P.S} fonds mélangés (${mass(P.S*250)} à ${mass(P.S*500)})</small></div></div>
+  <div class="big" style="margin-top:14px"><div><b>${nb*3}</b><span>sachets de 500 g et étiquettes</span></div><div><b>${mass(nb*1500)}</b><span>d'échantillons finaux</span></div></div>
+  <h3>Étiquettes</h3><p class="note" style="margin:0">Format obligatoire sur chacun des 3 sachets : « Ech X », la date de production, puis le quart. Elles se remplissent avec la date et le quart saisis dans la liste.</p><div class="lbls" id="lblBox"></div>
+  <div class="msg k">Tous les échantillons, individuels et composite (${nb*3} sachets), doivent être envoyés au laboratoire en fin de production.</div>
+  <h3>Données pour Google Sheets</h3><p class="note" style="margin:0 0 6px">Ces lignes sont réservées à l'enregistrement dans Google Sheets. Pour les enregistrer : le copier, le coller en colonne A du Google Sheet, puis Données &gt; Scinder le texte en colonnes, séparateur point-virgule.</p><pre id="shBox" style="background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;line-height:1.45;white-space:pre;overflow-x:auto"></pre><div class="acts" style="margin-top:8px"><button type="button" class="ghost" id="shCopy">Copier les données</button><a class="btn wa" id="wa-sheet" href="#" target="_blank" rel="noopener">Envoyer les données sur WhatsApp</a></div>
+  ${actions('plan')}
+  <p class="note">En fin de production, appuyez sur « Partager la fiche (image) » puis choisissez WhatsApp : la fiche part sous forme de tableau. Sur ordinateur, l'image est téléchargée ; joignez-la dans WhatsApp.</p></div>`;
+ planFiche(P);drawLabels(P);updFonds(P);
+}
+/* ---- Fiche en image (tableau) ---- */
+function ficheCanvas(){
+ const P=plan(),i=ident();if(P.err)return null;
+ const W=1080,pad=48,rowH=64,cols=[['N°',70],['Batch n°',180],['Tonnage',150],['Date de production',250],['Quart',160],['Masse',174]];
+ const rows=P.rows.map(r=>{const m=parseFloat(String(RV['sm'+r.code]||'').replace(',','.'));const d=RV['sd'+r.code],q=RV['sq'+r.code];return[(r.b?'':'')+r.code,r.b?String(r.b):'Composite',r.b?nf(Math.round(r.cum))+' t':'—',d?pd(d).toLocaleDateString('fr-FR'):'',q&&q!=='—'?q:'',r.b?(m>0?String(m).replace('.',',')+' kg':''):'—']});
+ const info=[['Engrais',i.fert],['Date',i.date?pd(i.date).toLocaleDateString('fr-FR'):''],['Fournisseur',i.sup],['Inspecteur(s)',i.insp],['Agents fournisseur',i.ag]];
+ const H=170+info.length*40+150+rowH*(rows.length+1)+220;
+ const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ const F=(w,s)=>`${w} ${s}px Figtree, Arial, sans-serif`;
+ g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#1F3864';g.fillRect(0,0,W,130);
+ g.fillStyle='#fff';g.font=F(800,44);g.fillText('Fiche de prélèvement',pad,70);g.font=F(400,26);g.fillText('Plan de prélèvement en production',pad,110);
+ let y=180;g.font=F(400,26);
+ info.forEach(([k,v])=>{g.fillStyle='#55627a';g.fillText(k,pad,y);g.fillStyle='#14213a';g.font=F(700,26);g.fillText(v||'…',pad+260,y);g.font=F(400,26);y+=40});
+ y+=10;g.fillStyle='#eef3fa';g.fillRect(pad,y,W-2*pad,120);g.fillStyle='#14213a';g.font=F(700,28);
+ g.fillText(`Tonnage prévu ${tn(P.T)} · toupie ${tn(P.cap)} · ${P.N} batchs`,pad+20,y+48);
+ g.fillStyle='#c8402e';g.fillText(P.N>=IND?`1 prélèvement tous les ${P.k} batchs (${tn(P.k*P.cap)}), dès le batch n° ${P.st}`:'Chaque batch est prélevé',pad+20,y+92);
+ y+=150;let x=pad;g.fillStyle='#1F3864';g.fillRect(pad,y,W-2*pad,rowH);g.fillStyle='#fff';g.font=F(700,24);
+ cols.forEach(([h,w])=>{g.fillText(h,x+12,y+40);x+=w});y+=rowH;
+ rows.forEach((r,ri)=>{if(ri%2){g.fillStyle='#f4f7fc';g.fillRect(pad,y,W-2*pad,rowH)}x=pad;r.forEach((v,ci)=>{g.fillStyle=ci===0?'#1F3864':'#14213a';g.font=F(ci<2?700:400,26);g.fillText(v||'……',x+12,y+42);x+=cols[ci][1]});g.strokeStyle='#cfd9e8';g.beginPath();g.moveTo(pad,y+rowH);g.lineTo(W-pad,y+rowH);g.stroke();y+=rowH});
+ y+=50;g.fillStyle='#14213a';g.font=F(400,24);
+ ['Chaque prélèvement : 1,75 à 2 kg à l\'ensacheuse, mélangé, divisé en 3 × 500 g ;','le fond restant va au seau du composite (Ech 7).','Étiquettes : Ech X / date de production / quart.','Tous les échantillons sont envoyés au laboratoire en fin de production.'].forEach(l=>{g.fillText(l,pad,y);y+=36});
+ return c;
+}
+async function shareImage(){
+ const c=ficheCanvas();if(!c){toast('Renseignez le tonnage et la capacité');return}
+ const blob=await new Promise(r=>c.toBlob(r,'image/png'));const name='fiche_prelevement_'+(ident().fert||'engrais').replace(/[^\w-]+/g,'_')+'.png';
+ const file=new File([blob],name,{type:'image/png'});
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Fiche de prélèvement'});return}}catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Image téléchargée : envoyez-la sur WhatsApp');
+}
+/* ---- Historique ---- */
+const HK='prelev-engrais-hist',SK='prelev-engrais-champs';
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+function rHist(){
+ const h=lsGet(HK)||[];
+ $('hList').innerHTML=h.length?h.map((f,i)=>`<div class="hist"><b>${esc(f.title)}</b> <span class="note">· enregistrée le ${esc(f.at)}</span><pre>${esc(f.text)}</pre><div class="acts"><button type="button" data-hcopy="${i}">Copier</button><a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(f.text)}" target="_blank" rel="noopener">WhatsApp</a><button type="button" class="ghost" data-hdel="${i}">Supprimer</button></div></div>`).join(''):'<p class="note">Aucune fiche enregistrée. Utilisez le bouton « Enregistrer » sous un calcul.</p>';
+}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Fiche copiée')}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();toast(ok?'Fiche copiée':'Copie refusée par le navigateur')}}
+document.addEventListener('click',e=>{if(e.target.closest('#shareImg')){shareImage();return}if(e.target.closest('#shCopy')){copy($('shBox').textContent);return}
+ const c=e.target.closest('[data-copy]'),s=e.target.closest('[data-save]'),hc=e.target.closest('[data-hcopy]'),hd=e.target.closest('[data-hdel]');
+ if(c)copy(fiches[c.dataset.copy].text);
+ if(s){const f=fiches[s.dataset.save];const h=lsGet(HK)||[];const d=new Date();h.unshift({title:f.title,text:f.text,at:d.toLocaleDateString('fr-FR')+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})});toast(lsSet(HK,h.slice(0,100))?'Fiche enregistrée dans l\'historique':'Enregistrement impossible sur ce navigateur');rHist()}
+ if(hc)copy((lsGet(HK)||[])[+hc.dataset.hcopy].text);
+ if(hd){const h=lsGet(HK)||[];h.splice(+hd.dataset.hdel,1);lsSet(HK,h);rHist()}
+});
+
+/* ---- Mémoire des champs ---- */
+const fields=()=>[...document.querySelectorAll('input,select')].filter(e=>e.id);
+function save(){const o={};fields().forEach(e=>o[e.id]=e.type==='checkbox'?e.checked:e.value);lsSet(SK,o)}
+function load(){const o=lsGet(SK);if(!o)return;fields().forEach(e=>{if(e.id in o){if(e.type==='checkbox')e.checked=!!o[e.id];else e.value=o[e.id]}})}
+
+function all(){rPlan()}
+document.addEventListener('input',e=>{const t=e.target;if(!t.id)return;
+ if(/^s[dqm]\d+$/.test(t.id)){RV[t.id]=t.value;try{localStorage.setItem(QK,JSON.stringify(RV))}catch(_){}const P2=plan();planFiche(P2);drawLabels(P2);updFonds(P2);return}
+ rPlan();
+ save()});
+document.addEventListener('change',e=>{if(e.target.type==='checkbox')save()});
+
+/* Démarrage */
+$('iDate').value=today();
+load();
+all();
+}
+</script>
+</body>
+</html>
