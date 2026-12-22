@@ -134,8 +134,8 @@ footer{padding-block:20px;border-top:1px solid var(--line);color:var(--mute);fon
    <ul class="tips">
     <li>Nombre de batchs = tonnage prévu ÷ capacité de la toupie, arrondi au batch supérieur.</li>
     <li>6 échantillons individuels par production : 1 batch prélevé à intervalle régulier, centré pour couvrir le début, le milieu et la fin de la production.</li>
-    <li>Chaque batch prélevé : à l'ensacheuse, prélever 1,75 à 2 kg, mélanger, puis diviser en 3 échantillons identiques de 500 g (A, B, C). Le fond restant (250 à 500 g) va dans le seau du composite.</li>
-    <li>1 échantillon composite par production : mélange de 6 × 250 g, une part égale de chaque échantillon individuel, soit leur moyenne. Il donne 3 × 500 g.</li>
+    <li>Chaque batch prélevé : à l'ensacheuse, prélever 1,25 à 1,5 kg, mélanger, puis diviser en 2 échantillons identiques de 500 g : 1 scellé et 1 non scellé. Le fond restant (250 à 500 g) va dans le seau du composite.</li>
+    <li>1 échantillon composite par production : mélange de 6 × 250 g, une part égale de chaque échantillon individuel, soit leur moyenne. Il donne 2 × 500 g : 1 scellé et 1 non scellé.</li>
    </ul>
   </div></details>
 
@@ -148,10 +148,10 @@ footer{padding-block:20px;border-top:1px solid var(--line);color:var(--mute);fon
  <ul class="tips">
   <li>Nombre de batchs = tonnage total prévu ÷ capacité de la toupie (1 batch), arrondi au batch supérieur.</li>
   <li>Par production : 6 échantillons individuels, 1 batch prélevé à intervalle régulier pour couvrir le début, le milieu et la fin, et 1 échantillon composite.</li>
-  <li>Échantillon individuel : à l'ensacheuse, prélever 1,75 à 2 kg, mélanger, diviser en 3 échantillons identiques de 500 g. Le fond restant (250 à 500 g) va dans le seau du composite.</li>
-  <li>Composite : moyenne des individuels, obtenue en mélangeant les 6 fonds, puis divisée en 3 échantillons identiques de 500 g.</li>
+  <li>Échantillon individuel : à l'ensacheuse, prélever 1,25 à 1,5 kg, mélanger, diviser en 2 échantillons identiques de 500 g : 1 scellé et 1 non scellé. Le fond restant (250 à 500 g) va dans le seau du composite.</li>
+  <li>Composite : moyenne des individuels, obtenue en mélangeant les 6 fonds, puis divisée en 2 échantillons identiques de 500 g : 1 scellé et 1 non scellé.</li>
   <li>Étiquetage obligatoire de chaque sachet sur 3 lignes : « Ech X », la date de production (jj/mm/aaaa), puis « Quart 1 » ou « Quart 2 » (Ech 1 à 6 pour les individuels, Ech 7 pour le composite).</li>
-  <li>Tous les échantillons, individuels et composite, doivent être envoyés au laboratoire en fin de production, où les 3 échantillons de chaque prélèvement sont conservés.</li>
+  <li>Tous les échantillons, individuels et composite, doivent être envoyés au laboratoire en fin de production, où les 2 échantillons de chaque prélèvement (scellé et non scellé) sont conservés : 14 échantillons par production.</li>
  </ul>
 </div></footer>
 
@@ -164,7 +164,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const num=(i,d)=>{const v=parseFloat(String($(i).value).replace(',','.'));return isFinite(v)?v:d};
 const nf=(v,d=0)=>v.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const mass=g=>g>=1000?nf(g/1000,g%1000===0?0:2).replace(/,?0+$/,'').replace(/,$/,'')+' kg':nf(Math.round(g))+' g';
-const NEED=1500,FINAL=500;
+const NEED=1000,FINAL=500,NB=2;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -192,7 +192,7 @@ function reductionHTML(M,comp=0){
  const need=NEED+comp,r=reduce(M,need);
  if(!r.ok)return {r,html:`<div class="msg a">Masse brute de ${mass(M)} : insuffisante pour faire 3 × 500 g${comp?' + '+mass(comp)+' pour le composite':''}. Il faut au moins ${mass(need)}.</div>`};
  const bars=r.steps.map((m,i)=>`<div class="bar"><span>${i===0?'Masse brute':i+(i===1?'er':'e')+' quartage'}</span><i class="${i===r.k?'last':''}" style="width:${Math.max(4,m/M*100)}%"></i><span>${mass(m)}</span></div>`).join('');
- const rest=r.m-3*FINAL-comp;
+ const rest=r.m-NB*FINAL-comp;
  return {r,html:`<h3>Réduction par quartage</h3><div class="bars">${bars}</div><p class="note">${r.k===0?'Aucun quartage : la masse brute est déjà proche de '+mass(need)+'.':`${r.k} quartage${r.k>1?'s':''} : à chaque fois, écarter 2 quarts opposés et mélanger les 2 restants.`} Échantillon réduit ${mass(r.m)}, à diviser en 3 × 500 g${comp?' + '+mass(comp)+' pour le composite':''}${rest>=1?` (reste ${mass(rest)} à écarter)`:''}.</p>`};
 }
 
@@ -206,7 +206,7 @@ function setFiche(key,title,lines){fiches[key]={title,text:lines.join('\n')};con
 
 /* ---- Échantillon individuel ---- */
 function rBatch(){
- const no=Math.max(1,Math.round(num('bNo',1))),kg=num('bKg',1.9),M=kg*1000,fond=M-3*FINAL,id=$('bId').value.trim(),dt=$('bDate').value,q=$('bQ').value,first='Échantillon '+no;
+ const no=Math.max(1,Math.round(num('bNo',1))),kg=num('bKg',1.9),M=kg*1000,fond=M-NB*FINAL,id=$('bId').value.trim(),dt=$('bDate').value,q=$('bQ').value,first='Échantillon '+no;
  const warn=M<1750?`<div class="msg ${fond<0?'a':'w'}">${fond<0?'Masse insuffisante pour 3 × 500 g.':'Sous 1,75 kg, le fond laissé au composite est trop faible.'} Prélevez entre 1,75 et 2 kg.</div>`:M>2000?`<div class="msg w">Au-dessus de 2 kg : ramenez le prélèvement entre 1,75 et 2 kg.</div>`:'';
  $('rBatch').innerHTML=`<div class="panel">
   <div class="big"><div><b>${mass(M)}</b><span>prélevés à l'ensacheuse</span></div><div><b>3 × 500 g</b><span>échantillons identiques</span></div><div><b>${fond>0?mass(fond):'–'}</b><span>fond versé au composite</span></div></div>
@@ -219,7 +219,7 @@ function rBatch(){
 
 /* ---- Composite ---- */
 function rComp(){
- const N=Math.max(1,Math.round(num('cN',6))),g=num('cMass',400),M=N*g,first='Échantillon '+(N+1),rest=M-3*FINAL;
+ const N=Math.max(1,Math.round(num('cN',6))),g=num('cMass',400),M=N*g,first='Échantillon '+(N+1),rest=M-NB*FINAL;
  $('rComp').innerHTML=`<div class="panel">
   <div class="big"><div><b>${N} fonds</b><span>un par échantillon individuel</span></div><div><b>${mass(M)}</b><span>dans le seau du composite</span></div><div><b>3 × 500 g</b><span>échantillons identiques</span></div></div>
   <div class="flow"><div class="st">${ico.bucket}<b>${N} × ${mass(g)}</b><small>fonds des individuels</small></div><div class="st">${ico.bucket}<b>Mélange</b><small>tout le seau</small></div><div class="st">${ico.bags}<b>3 × 500 g</b><small>étiquette COMPOSITE, à envoyer au laboratoire</small></div></div>
@@ -270,17 +270,17 @@ const QK='prelev-engrais-quarts',QU=['—','Quart 1','Quart 2'];
 let RV=(()=>{try{return JSON.parse(localStorage.getItem(QK)||'{}')||{}}catch(e){return{}}})();
 const dnum=d=>d?pd(d).toLocaleDateString('fr-FR'):'jj/mm/aaaa',qn=q=>q&&q!=='—'?q:'Quart x';
 const lblTxt=(no,d,q,comp)=>[`Ech ${no}`,dnum(d),qn(q)];
-const lblHTML=(no,d,q,comp)=>{const [a,b,c]=lblTxt(no,d,q,comp);return `<div><div class="lbl"><b>${esc(a)}</b><span>${esc(b)}</span><br><span>${esc(c)}</span></div>${comp?'<small class="note">composite</small>':''}</div>`};
-function updFonds(P){let tot=0,n=0;P.rows.filter(r=>r.b).forEach(r=>{const e=$('fm'+r.code);if(!e)return;const v=parseFloat(String(RV['sm'+r.code]||'').replace(',','.'));if(!(v>0)){e.textContent='';return}const f=v*1000-3*FINAL;if(f>0){tot+=f;n++}e.style.color=(v<1.75||v>2)?'var(--acc)':'';e.textContent=(v<1.75||v>2)?(f>0?`hors 1,75–2 kg · fond ${mass(f)}`:'insuffisant pour 3 × 500 g'):`fond au composite ${mass(f)}`});const t=$('fmT');if(t){t.style.color=n&&tot<3*FINAL?'var(--acc)':'';t.textContent=n?`seau : ${mass(tot)} (${n} fond${n>1?'s':''})${tot<3*FINAL&&n===P.S?' · insuffisant pour 3 × 500 g':''}`:''}}
+const lblHTML=(no,d,q,comp)=>{const [a,b,c]=lblTxt(no,d,q,comp);return ['scellé','non scellé'].map(t=>`<div><div class="lbl"><b>${esc(a)}</b><span>${esc(b)}</span><br><span>${esc(c)}</span></div><small class="note">${comp?'composite · ':''}${t}</small></div>`).join('')};
+function updFonds(P){let tot=0,n=0;P.rows.filter(r=>r.b).forEach(r=>{const e=$('fm'+r.code);if(!e)return;const v=parseFloat(String(RV['sm'+r.code]||'').replace(',','.'));if(!(v>0)){e.textContent='';return}const f=v*1000-NB*FINAL;if(f>0){tot+=f;n++}e.style.color=(v<1.25||v>1.5)?'var(--acc)':'';e.textContent=(v<1.25||v>1.5)?(f>0?`hors 1,25–1,5 kg · fond ${mass(f)}`:'insuffisant pour 2 × 500 g'):`fond au composite ${mass(f)}`});const t=$('fmT');if(t){t.style.color=n&&tot<NB*FINAL?'var(--acc)':'';t.textContent=n?`seau : ${mass(tot)} (${n} fond${n>1?'s':''})${tot<NB*FINAL&&n===P.S?' · insuffisant pour 2 × 500 g':''}`:''}}
 function drawLabels(P){const e=$('lblBox');if(e)e.innerHTML=P.rows.map(r=>lblHTML(r.code,RV['sd'+r.code],RV['sq'+r.code],!r.b)).join('')}
 const dq=c=>{const d=RV['sd'+c],q=RV['sq'+c],m=RV['sm'+c];return (m?`${String(m).replace('.',',')} kg prélevés · `:'')+`production du ${d?frd(d):'…'} · shift ${q&&q!=='—'?q:'…'}`};
 function sheetLines(P){const i=ident(),c=v=>String(v).replace(/;/g,',').replace('.',','),D=d=>d?pd(d).toLocaleDateString('fr-FR'):'';let tot=0;
- const L=P.rows.map(r=>{const m=parseFloat(String(RV['sm'+r.code]||'').replace(',','.'));let f='';if(r.b&&m>0){const x=Math.round(m*1000-3*FINAL);if(x>0){f=x;tot+=x}}
+ const L=P.rows.map(r=>{const m=parseFloat(String(RV['sm'+r.code]||'').replace(',','.'));let f='';if(r.b&&m>0){const x=Math.round(m*1000-NB*FINAL);if(x>0){f=x;tot+=x}}
   return [i.date?D(i.date):'',i.fert,c(P.T),c(P.cap),r.code,r.b?'Individuel':'Composite',r.b||'',r.b?c(Math.round(r.cum*10)/10):'',D(RV['sd'+r.code]),RV['sq'+r.code]&&RV['sq'+r.code]!=='—'?RV['sq'+r.code]:'',r.b&&m>0?c(m):'',r.b?f:(tot||'')].join(';')});
  return ['*DONNÉES POUR GOOGLE SHEETS* (copier les lignes ci-dessous, coller en colonne A, puis Données > Scinder le texte en colonnes, séparateur point-virgule)','Date fiche;Engrais;Tonnage prévu (t);Capacité toupie (t);N° échantillon;Type;Batch n°;Tonnage cumulé (t);Date de production;Quart;Masse prélevée (kg);Fond composite (g)',...L]}
 function planFiche(P){const i=ident();{const b=$('shBox'),t=sheetLines(P).slice(1).join('\n');if(b)b.textContent=t;const w=$('wa-sheet');if(w)w.href='https://wa.me/?text='+encodeURIComponent('Données Google Sheets · '+(i.fert||'engrais')+'\n'+t)}const D=d=>d?pd(d).toLocaleDateString('fr-FR'):'…',Q=q=>q&&q!=='—'?q:'Quart …';
- const blk=P.rows.flatMap(r=>{const m=parseFloat(String(RV['sm'+r.code]||'').replace(',','.')),f=m>0?Math.round(m*1000-3*FINAL):0;return r.b?[`*Échantillon ${r.code}* : batch n° ${r.b} (${tn(r.cum)} produites)`,`Production du ${D(RV['sd'+r.code])} · ${Q(RV['sq'+r.code])}`,`Masse prélevée : ${m>0?String(m).replace('.',',')+' kg'+(f>0?' (fond au composite '+mass(f)+')':''):'…'}`,'']:[`*Échantillon ${r.code} (composite)* : fonds des ${P.S} individuels mélangés`,`Production du ${D(RV['sd'+r.code])} · ${Q(RV['sq'+r.code])}`,'']});
- setFiche('plan','Plan de prélèvement '+(i.fert||''),[`*FICHE DE PRÉLÈVEMENT · ${i.fert||'ENGRAIS'}*`,`Date : ${i.date?frd(i.date):'…'}`,`Fournisseur : ${i.sup||'…'}`,`Inspecteur(s) : ${i.insp||'…'}`,`Agents fournisseur : ${i.ag||'…'}`,'',`Tonnage prévu : ${tn(P.T)} · toupie : ${tn(P.cap)} par batch`,`Nombre de batchs : ${P.N}`,P.N>=IND?`1 prélèvement tous les ${P.k} batchs (${tn(P.k*P.cap)}), à partir du batch n° ${P.st}`:`Moins de ${IND} batchs : chaque batch est prélevé`,'',...blk,'Tous les échantillons (3 × 500 g par prélèvement, étiquetés Ech X / date / quart) sont envoyés au laboratoire en fin de production.'])}
+ const blk=P.rows.flatMap(r=>{const m=parseFloat(String(RV['sm'+r.code]||'').replace(',','.')),f=m>0?Math.round(m*1000-NB*FINAL):0;return r.b?[`*Échantillon ${r.code}* : batch n° ${r.b} (${tn(r.cum)} produites)`,`Production du ${D(RV['sd'+r.code])} · ${Q(RV['sq'+r.code])}`,`Masse prélevée : ${m>0?String(m).replace('.',',')+' kg'+(f>0?' (fond au composite '+mass(f)+')':''):'…'}`,'']:[`*Échantillon ${r.code} (composite)* : fonds des ${P.S} individuels mélangés`,`Production du ${D(RV['sd'+r.code])} · ${Q(RV['sq'+r.code])}`,'']});
+ setFiche('plan','Plan de prélèvement '+(i.fert||''),[`*FICHE DE PRÉLÈVEMENT · ${i.fert||'ENGRAIS'}*`,`Date : ${i.date?frd(i.date):'…'}`,`Fournisseur : ${i.sup||'…'}`,`Inspecteur(s) : ${i.insp||'…'}`,`Agents fournisseur : ${i.ag||'…'}`,'',`Tonnage prévu : ${tn(P.T)} · toupie : ${tn(P.cap)} par batch`,`Nombre de batchs : ${P.N}`,P.N>=IND?`1 prélèvement tous les ${P.k} batchs (${tn(P.k*P.cap)}), à partir du batch n° ${P.st}`:`Moins de ${IND} batchs : chaque batch est prélevé`,'',...blk,'Tous les échantillons (2 × 500 g par prélèvement : 1 scellé + 1 non scellé, étiquetés Ech X / date / quart) sont envoyés au laboratoire en fin de production.'])}
 
 function rPlan(){
  const P=plan(),i=ident();
@@ -293,13 +293,13 @@ function rPlan(){
   ${last>1e-9?`<p class="note">Le dernier batch est partiel : ${tn(P.cap-last)} au lieu de ${tn(P.cap)}.</p>`:''}
   <h3>Position des prélèvements dans la production</h3><p class="note" style="margin:0">En haut le n° de batch, en rouge le tonnage cumulé produit (en tonnes).</p>${track}
   <h3>Liste des prélèvements</h3>
-  <div class="scroll"><table class="stack"><thead><tr><th>N° échantillon</th><th>Date de production</th><th>Quart / shift</th><th>Batch n°</th><th>Intervalle</th><th>Tonnage produit</th><th>Masse prélevée (kg)</th></tr></thead><tbody>${P.rows.map(r=>`<tr><td><b>${esc(r.code)}</b>${r.b?'':' <span class="tag c">Composite</span>'}</td><td><input type="date" id="sd${r.code}" value="${esc(RV['sd'+r.code]||'')}" aria-label="Date échantillon ${r.code}" style="margin:0;min-width:9.5em"></td><td><select id="sq${r.code}" aria-label="Quart échantillon ${r.code}" style="margin:0;min-width:7.5em">${QU.map(q=>`<option${(RV['sq'+r.code]||'')===q?' selected':''}>${q}</option>`).join('')}</select></td>${r.b?`<td class="n">${r.b}</td><td class="n">${r.code===P.rows[0].code?'1er':'+'+r.gap+' batch'+(r.gap>1?'s':'')}</td><td class="n">${tn(r.cum)}</td><td><input type="number" id="sm${r.code}" min="0.5" max="5" step="0.05" inputmode="decimal" placeholder="1,75 à 2" value="${esc(RV['sm'+r.code]||'')}" aria-label="Masse prélevée échantillon ${r.code}" style="margin:0;min-width:6.5em"><small id="fm${r.code}" class="note"></small></td>`:`<td colspan="3">Moyenne des ${P.S} individuels : leurs ${P.S} fonds mélangés</td><td><small id="fmT" class="note"></small></td>`}</tr>`).join('')}</tbody></table></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>N° échantillon</th><th>Date de production</th><th>Quart / shift</th><th>Batch n°</th><th>Intervalle</th><th>Tonnage produit</th><th>Masse prélevée (kg)</th></tr></thead><tbody>${P.rows.map(r=>`<tr><td><b>${esc(r.code)}</b>${r.b?'':' <span class="tag c">Composite</span>'}</td><td><input type="date" id="sd${r.code}" value="${esc(RV['sd'+r.code]||'')}" aria-label="Date échantillon ${r.code}" style="margin:0;min-width:9.5em"></td><td><select id="sq${r.code}" aria-label="Quart échantillon ${r.code}" style="margin:0;min-width:7.5em">${QU.map(q=>`<option${(RV['sq'+r.code]||'')===q?' selected':''}>${q}</option>`).join('')}</select></td>${r.b?`<td class="n">${r.b}</td><td class="n">${r.code===P.rows[0].code?'1er':'+'+r.gap+' batch'+(r.gap>1?'s':'')}</td><td class="n">${tn(r.cum)}</td><td><input type="number" id="sm${r.code}" min="0.5" max="5" step="0.05" inputmode="decimal" placeholder="1,25 à 1,5" value="${esc(RV['sm'+r.code]||'')}" aria-label="Masse prélevée échantillon ${r.code}" style="margin:0;min-width:6.5em"><small id="fm${r.code}" class="note"></small></td>`:`<td colspan="3">Moyenne des ${P.S} individuels : leurs ${P.S} fonds mélangés</td><td><small id="fmT" class="note"></small></td>`}</tr>`).join('')}</tbody></table></div>
   <p class="note">Renseignez la date de production et le quart (shift) au moment de chaque prélèvement ; ils sont gardés sur ce téléphone et repris dans la fiche.</p>
   <h3>Quantités</h3>
-  <div class="flow"><div class="st">${ico.cup}<b>1,75 à 2 kg</b><small>par batch prélevé, à l'ensacheuse, puis mélange</small></div><div class="st">${ico.bags}<b>3 × 500 g</b><small>échantillons identiques, à envoyer au laboratoire</small></div><div class="st">${ico.bucket}<b>Fond de 250 à 500 g</b><small>versé dans le seau du composite</small></div><div class="st">${ico.bags}<b>3 × 500 g</b><small>composite : ${P.S} fonds mélangés (${mass(P.S*250)} à ${mass(P.S*500)})</small></div></div>
-  <div class="big" style="margin-top:14px"><div><b>${nb*3}</b><span>sachets de 500 g et étiquettes</span></div><div><b>${mass(nb*1500)}</b><span>d'échantillons finaux</span></div></div>
-  <h3>Étiquettes</h3><p class="note" style="margin:0">Format obligatoire sur chacun des 3 sachets : « Ech X », la date de production, puis le quart. Elles se remplissent avec la date et le quart saisis dans la liste.</p><div class="lbls" id="lblBox"></div>
-  <div class="msg k">Tous les échantillons, individuels et composite (${nb*3} sachets), doivent être envoyés au laboratoire en fin de production.</div>
+  <div class="flow"><div class="st">${ico.cup}<b>1,25 à 1,5 kg</b><small>par batch prélevé, à l'ensacheuse, puis mélange</small></div><div class="st">${ico.bags}<b>2 × 500 g</b><small>1 scellé + 1 non scellé, à envoyer au laboratoire</small></div><div class="st">${ico.bucket}<b>Fond de 250 à 500 g</b><small>versé dans le seau du composite</small></div><div class="st">${ico.bags}<b>2 × 500 g</b><small>composite (1 scellé + 1 non scellé) : ${P.S} fonds mélangés (${mass(P.S*250)} à ${mass(P.S*500)})</small></div></div>
+  <div class="big" style="margin-top:14px"><div><b>${nb*NB}</b><span>sachets de 500 g et étiquettes (${nb} scellés + ${nb} non scellés)</span></div><div><b>${mass(nb*NB*FINAL)}</b><span>d'échantillons finaux</span></div></div>
+  <h3>Étiquettes</h3><p class="note" style="margin:0">Format obligatoire sur chacun des 2 sachets (scellé et non scellé) : « Ech X », la date de production, puis le quart. Elles se remplissent avec la date et le quart saisis dans la liste.</p><div class="lbls" id="lblBox"></div>
+  <div class="msg k">Tous les échantillons, individuels et composite (${nb*NB} sachets), doivent être envoyés au laboratoire en fin de production.</div>
   <h3>Données pour Google Sheets</h3><p class="note" style="margin:0 0 6px">Ces lignes sont réservées à l'enregistrement dans Google Sheets. Pour les enregistrer : le copier, le coller en colonne A du Google Sheet, puis Données &gt; Scinder le texte en colonnes, séparateur point-virgule.</p><pre id="shBox" style="background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;line-height:1.45;white-space:pre;overflow-x:auto"></pre><div class="acts" style="margin-top:8px"><button type="button" class="ghost" id="shCopy">Copier les données</button><a class="btn wa" id="wa-sheet" href="#" target="_blank" rel="noopener">Envoyer les données sur WhatsApp</a></div>
   ${actions('plan')}
   <p class="note">En fin de production, appuyez sur « Partager la fiche (image) » puis choisissez WhatsApp : la fiche part sous forme de tableau. Sur ordinateur, l'image est téléchargée ; joignez-la dans WhatsApp.</p></div>`;
@@ -325,7 +325,7 @@ function ficheCanvas(){
  cols.forEach(([h,w])=>{g.fillText(h,x+12,y+40);x+=w});y+=rowH;
  rows.forEach((r,ri)=>{if(ri%2){g.fillStyle='#f4f7fc';g.fillRect(pad,y,W-2*pad,rowH)}x=pad;r.forEach((v,ci)=>{g.fillStyle=ci===0?'#1F3864':'#14213a';g.font=F(ci<2?700:400,26);g.fillText(v||'……',x+12,y+42);x+=cols[ci][1]});g.strokeStyle='#cfd9e8';g.beginPath();g.moveTo(pad,y+rowH);g.lineTo(W-pad,y+rowH);g.stroke();y+=rowH});
  y+=50;g.fillStyle='#14213a';g.font=F(400,24);
- ['Chaque prélèvement : 1,75 à 2 kg à l\'ensacheuse, mélangé, divisé en 3 × 500 g ;','le fond restant va au seau du composite (Ech 7).','Étiquettes : Ech X / date de production / quart.','Tous les échantillons sont envoyés au laboratoire en fin de production.'].forEach(l=>{g.fillText(l,pad,y);y+=36});
+ ['Chaque prélèvement : 1,25 à 1,5 kg à l\'ensacheuse, mélangé, divisé en 2 × 500 g (1 scellé + 1 non scellé) ;','le fond restant va au seau du composite (Ech 7).','Étiquettes : Ech X / date de production / quart.','Tous les échantillons sont envoyés au laboratoire en fin de production.'].forEach(l=>{g.fillText(l,pad,y);y+=36});
  return c;
 }
 async function shareImage(){
